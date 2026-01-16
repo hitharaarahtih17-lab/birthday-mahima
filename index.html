@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Mahima 🎉</title>
+
+<style>
+body{
+    margin:0;
+    min-height:100vh;
+    background: radial-gradient(circle at top, #ffe0ec, #fff);
+    font-family: 'Segoe UI', cursive;
+    text-align:center;
+    overflow:hidden;
+}
+
+h2{
+    margin-top:20px;
+    color:#d81b60;
+}
+
+/* ===== Cake ===== */
+.cake{
+    position:relative;
+    width:360px;
+    margin:160px auto 0;
+}
+
+/* Candles */
+.candles{
+    position:absolute;
+    top:-90px;
+    left:15px;
+    right:15px;
+    display:flex;
+    justify-content:space-between;
+}
+
+.candle{
+    width:14px;
+    height:65px;
+    background: repeating-linear-gradient(
+        45deg,
+        #ffffff,
+        #ffffff 5px,
+        #ffb6c1 5px,
+        #ffb6c1 10px
+    );
+    border-radius:6px;
+    position:relative;
+    box-shadow: inset 0 0 4px rgba(0,0,0,.2);
+}
+
+.flame{
+    width:18px;
+    height:26px;
+    background: radial-gradient(circle at 50% 30%, #fff9c4, #ff9800 60%, #ff5722);
+    border-radius:50% 50% 50% 50%;
+    position:absolute;
+    top:-28px;
+    left:-2px;
+    cursor:pointer;
+    box-shadow: 0 0 20px rgba(255,140,0,.9);
+    animation:flicker .35s infinite alternate;
+}
+
+@keyframes flicker{
+    from{transform:scale(1) rotate(-2deg);}
+    to{transform:scale(1.1) rotate(2deg);}
+}
+
+.off{display:none;}
+
+/* Cake layers */
+.layer{
+    position:relative;
+    height:90px;
+    background: linear-gradient(#f8a5c2, #e66795);
+    border-radius:20px;
+    margin-bottom:6px;
+    box-shadow: inset 0 -6px rgba(0,0,0,.1),
+                0 8px 12px rgba(0,0,0,.15);
+}
+
+.layer.middle{
+    background: linear-gradient(#fbc8d4, #f5a6bd);
+}
+
+.layer.top{
+    background: linear-gradient(#ffe3ed, #f9b4c8);
+}
+
+/* Cream icing drip */
+.drip{
+    position:absolute;
+    top:85px;
+    width:100%;
+    height:45px;
+    background:#fff;
+    border-radius:0 0 40px 40px;
+}
+
+.drip::before,
+.drip::after{
+    content:"";
+    position:absolute;
+    width:30px;
+    height:35px;
+    background:#fff;
+    border-radius:0 0 50% 50%;
+}
+
+.drip::before{left:60px; top:15px;}
+.drip::after{right:80px; top:10px;}
+
+/* Icing swirls */
+.icing{
+    position:absolute;
+    top:65px;
+    left:0;
+    right:0;
+    display:flex;
+    justify-content:space-around;
+}
+
+.swirl{
+    width:34px;
+    height:22px;
+    background:radial-gradient(circle,#fff,#f5f5f5);
+    border-radius:50%;
+}
+
+/* Sprinkles */
+.sprinkle{
+    position:absolute;
+    width:6px;
+    height:3px;
+    border-radius:2px;
+}
+
+/* Wish */
+#wish{
+    display:none;
+    margin-top:30px;
+    font-size:36px;
+    font-weight:700;
+    color:#d81b60;
+    text-shadow:0 2px 5px rgba(0,0,0,.15);
+}
+
+/* Confetti */
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<h2>✨ Touch the flames to blow the candles ✨</h2>
+
+<div class="cake">
+    <div class="candles" id="candles"></div>
+
+    <div class="layer top" id="sprinkleArea">
+        <div class="icing">
+            <div class="swirl"></div>
+            <div class="swirl"></div>
+            <div class="swirl"></div>
+            <div class="swirl"></div>
+            <div class="swirl"></div>
+        </div>
+    </div>
+
+    <div class="drip"></div>
+    <div class="layer middle"></div>
+    <div class="layer"></div>
+</div>
+
+<div id="wish">🎉 HAPPY BIRTHDAY MAHIMA 🎉</div>
+<canvas id="confetti"></canvas>
+
+<script>
+/* Candles */
+const candlesDiv=document.getElementById("candles");
+let blown=0;
+
+for(let i=0;i<13;i++){
+    const candle=document.createElement("div");
+    candle.className="candle";
+
+    const flame=document.createElement("div");
+    flame.className="flame";
+
+    flame.onclick=()=>{
+        flame.classList.add("off");
+        blown++;
+        if(blown===13){
+            document.getElementById("wish").style.display="block";
+            startConfetti();
+        }
+    };
+
+    candle.appendChild(flame);
+    candlesDiv.appendChild(candle);
+}
+
+/* Sprinkles */
+const colors=["#ff5252","#ffd740","#69f0ae","#40c4ff","#b388ff"];
+const area=document.getElementById("sprinkleArea");
+
+for(let i=0;i<50;i++){
+    const s=document.createElement("div");
+    s.className="sprinkle";
+    s.style.background=colors[Math.floor(Math.random()*colors.length)];
+    s.style.top=Math.random()*70+"px";
+    s.style.left=Math.random()*340+"px";
+    s.style.transform=`rotate(${Math.random()*360}deg)`;
+    area.appendChild(s);
+}
+
+/* Confetti */
+const canvas=document.getElementById("confetti");
+const ctx=canvas.getContext("2d");
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+let confetti=[];
+
+function startConfetti(){
+    for(let i=0;i<300;i++){
+        confetti.push({
+            x:Math.random()*canvas.width,
+            y:Math.random()*canvas.height-canvas.height,
+            r:Math.random()*6+4,
+            d:Math.random()*10+8,
+            c:`hsl(${Math.random()*360},100%,50%)`
+        });
+    }
+    animate();
+}
+
+function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    confetti.forEach(p=>{
+        ctx.beginPath();
+        ctx.fillStyle=p.c;
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fill();
+        p.y+=p.d;
+        if(p.y>canvas.height)p.y=-10;
+    });
+    requestAnimationFrame(animate);
+}
+</script>
+
+</body>
+</html>
